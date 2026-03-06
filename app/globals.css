@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-game: var(--font-lilita);
+  --color-navy: #1e2d4a;
+  --color-wood: #c8883a;
+  --color-wood-light: #d4924a;
+  --color-wood-dark: #8a5418;
+  --color-wood-shadow: #6a3e10;
+  --color-score-bg: #5a2e08;
+  --color-score-text: #f5d76e;
+  --color-wood-text: #5a2d0c;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #1e2d4a;
+  font-family: var(--font-lilita), sans-serif;
+  min-height: 100dvh;
+}
+
+/* ── Shared wood grain mixin (applied as background-image on top of base color) ── */
+/*
+  The grain is horizontal light streaks of varying width and opacity,
+  simulating real wood. Three gradients are layered:
+    1. Fine thin lines every ~7 px
+    2. Medium brighter streaks every ~22 px
+    3. Occasional wider highlight band every ~50 px
+*/
+:root {
+  --wood-grain:
+    repeating-linear-gradient(
+      0deg,
+      transparent            0px,
+      transparent            6px,
+      rgba(255,255,255,0.04) 6px,
+      rgba(255,255,255,0.04) 7px,
+      transparent            7px,
+      transparent           14px,
+      rgba(255,255,255,0.06) 14px,
+      rgba(255,255,255,0.06) 15px,
+      transparent           15px,
+      transparent           24px,
+      rgba(255,255,255,0.03) 24px,
+      rgba(255,255,255,0.03) 25px,
+      transparent           25px,
+      transparent           38px,
+      rgba(255,255,255,0.08) 38px,
+      rgba(255,255,255,0.08) 40px,
+      transparent           40px,
+      transparent           52px,
+      rgba(255,255,255,0.04) 52px,
+      rgba(255,255,255,0.04) 53px,
+      transparent           53px,
+      transparent           64px,
+      rgba(255,255,255,0.06) 64px,
+      rgba(255,255,255,0.06) 65px
+    );
+
+  --wood-base: linear-gradient(175deg, #d9974e 0%, #c47b32 45%, #ae6820 100%);
+
+  --wood-screen-grain:
+    repeating-linear-gradient(
+      0deg,
+      transparent             0px,
+      transparent             9px,
+      rgba(255,255,255,0.025) 9px,
+      rgba(255,255,255,0.025) 10px,
+      transparent            10px,
+      transparent            22px,
+      rgba(255,255,255,0.04)  22px,
+      rgba(255,255,255,0.04)  23px,
+      transparent            23px,
+      transparent            40px,
+      rgba(255,255,255,0.02)  40px,
+      rgba(255,255,255,0.02)  41px
+    );
+
+  --wood-screen-base: linear-gradient(180deg, #4a2206 0%, #6a3810 100%);
+}
+
+/* ── Wood panel (player cards, form card) ── */
+.wood-panel {
+  background-image: var(--wood-grain), var(--wood-base);
+  border-radius: 16px;
+  border: 3px solid #7a4818;
+  box-shadow:
+    0 6px 0 #5c3410,
+    0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Wide banner (title bar, bottom bar) ── */
+.wood-banner {
+  background-image: var(--wood-grain), var(--wood-base);
+  border-radius: 14px;
+  border: 3px solid #7a4818;
+  box-shadow:
+    0 5px 0 #5c3410,
+    0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Recessed dark screen (score display & inputs) ── */
+.wood-screen {
+  background-image: var(--wood-screen-grain), var(--wood-screen-base);
+  border-radius: 10px;
+  border: 3px solid #2e1404;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.7);
+}
+
+/* ── Input inside wood-screen ── */
+.wood-input {
+  background: transparent;
+  color: #f5d76e;
+  font-family: var(--font-lilita), sans-serif;
+  font-size: 1.1rem;
+  width: 100%;
+  outline: none;
+  border: none;
+  padding: 10px 14px;
+}
+
+.wood-input::placeholder {
+  color: #a06830;
+}
+
+/* ── Green (+) button ── */
+.btn-green {
+  background-image:
+    var(--wood-grain),
+    linear-gradient(180deg, #82d054 0%, #56962c 100%);
+  border-radius: 12px;
+  border: none;
+  border-bottom: 5px solid #386416;
+  color: #e8f5c0;
+  cursor: pointer;
+  font-family: var(--font-lilita), sans-serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 60ms, border-bottom-width 60ms;
+  user-select: none;
+}
+
+.btn-green:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+/* ── Red (−) button ── */
+.btn-red {
+  background-image:
+    var(--wood-grain),
+    linear-gradient(180deg, #d83c28 0%, #aa2a18 100%);
+  border-radius: 12px;
+  border: none;
+  border-bottom: 5px solid #7a1c10;
+  color: #fde8e0;
+  cursor: pointer;
+  font-family: var(--font-lilita), sans-serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 60ms, border-bottom-width 60ms;
+  user-select: none;
+}
+
+.btn-red:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+/* ── Wood-colored action button (New Game / Join) ── */
+.btn-wood {
+  background-image: var(--wood-grain), var(--wood-base);
+  border-radius: 12px;
+  border: none;
+  border-bottom: 5px solid #5c3410;
+  color: #5a2d0c;
+  cursor: pointer;
+  font-family: var(--font-lilita), sans-serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 60ms, border-bottom-width 60ms;
+  user-select: none;
+}
+
+.btn-wood:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
 }

@@ -1,65 +1,104 @@
-import Image from "next/image";
+"use client";
+
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { generateCode } from "./lib/session";
+
+function HomeForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const inviteCode = searchParams.get("code") ?? "";
+  const [name, setName] = useState("");
+  const [joinCode, setJoinCode] = useState(inviteCode);
+  const [error, setError] = useState("");
+
+  function handleNewGame() {
+    if (!name.trim()) { setError("Enter your name first."); return; }
+    const code = generateCode();
+    router.push(`/game/${code}?name=${encodeURIComponent(name.trim())}`);
+  }
+
+  function handleJoinGame() {
+    if (!name.trim()) { setError("Enter your name first."); return; }
+    if (!joinCode.trim()) { setError("Enter a game code."); return; }
+    const code = joinCode.trim().toUpperCase();
+    router.push(`/game/${code}?name=${encodeURIComponent(name.trim())}`);
+  }
+
+  function clear() { setError(""); }
+
+  return (
+    <div className="wood-panel w-full max-w-sm flex flex-col gap-5 p-6">
+
+      {/* Name */}
+      <div className="flex flex-col gap-2">
+        <label className="text-sm text-wood-text tracking-widest uppercase">
+          Your name
+        </label>
+        <div className="wood-screen">
+          <input
+            type="text"
+            placeholder="e.g. Jorge"
+            value={name}
+            onChange={(e) => { setName(e.target.value); clear(); }}
+            className="wood-input"
+          />
+        </div>
+      </div>
+
+      {/* Code */}
+      <div className="flex flex-col gap-2">
+        <label className="text-sm text-wood-text tracking-widest uppercase">
+          Game code
+        </label>
+        <div className="wood-screen">
+          <input
+            type="text"
+            placeholder="ABCD"
+            value={joinCode}
+            onChange={(e) => { setJoinCode(e.target.value); clear(); }}
+            className="wood-input uppercase tracking-[0.3em] text-center text-2xl"
+            maxLength={4}
+          />
+        </div>
+      </div>
+
+      {/* Join — always primary when a code is present */}
+      <button onClick={handleJoinGame} className="btn-green w-full py-3 text-xl">
+        JOIN GAME
+      </button>
+
+      {!inviteCode && (
+        <>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-wood-shadow" />
+            <span className="text-wood-text text-sm tracking-widest">OR</span>
+            <div className="flex-1 h-px bg-wood-shadow" />
+          </div>
+
+          <button onClick={handleNewGame} className="btn-wood w-full py-3 text-xl">
+            NEW GAME
+          </button>
+        </>
+      )}
+
+      {error && (
+        <p className="text-center text-sm text-[#f5a060]">{error}</p>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 bg-navy">
+      <div className="wood-banner w-full max-w-sm px-6 py-4 text-center">
+        <h1 className="text-4xl text-wood-text tracking-wide">SCOREBOARD</h1>
+      </div>
+
+      <Suspense>
+        <HomeForm />
+      </Suspense>
+    </main>
   );
 }
